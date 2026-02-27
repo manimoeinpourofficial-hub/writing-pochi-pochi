@@ -1,0 +1,378 @@
+    <!DOCTYPE html>  
+    <html lang="fa">  
+    <head>  
+        <meta charset="UTF-8">  
+        <title>پوچی پوچی - املا</title>  
+        <meta name="viewport" content="width=device-width, initial-scale=1">  
+    
+        <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700&display=swap" rel="stylesheet">  
+    
+        <style>  
+            * { box-sizing: border-box; }  
+    
+            body {  
+                background: linear-gradient(135deg, #ffd6e8, #d6e8ff);  
+                font-family: 'Vazirmatn', sans-serif;  
+                display: flex;  
+                justify-content: center;  
+                align-items: center;  
+                min-height: 100vh;  
+                margin: 0;  
+                direction: rtl;  
+            }  
+    
+            .container {  
+                width: 90%;  
+                max-width: 420px;  
+                background: #ffffff;  
+                padding: 25px;  
+                border-radius: 25px;  
+                box-shadow: 0 10px 25px rgba(0,0,0,0.1);  
+                text-align: center;  
+            }  
+    
+            .title {  
+                font-size: 22px;  
+                font-weight: 700;  
+                margin-bottom: 10px;  
+                color: #555;  
+            }  
+    
+            .fa-word {  
+                font-size: 32px;  
+                font-weight: bold;  
+                margin: 20px 0;  
+                color: #444;  
+            }  
+    
+            .input {  
+                width: 100%;  
+                padding: 15px;  
+                font-size: 20px;  
+                border-radius: 15px;  
+                border: 2px solid #ccc;  
+                outline: none;  
+                text-align: center;  
+                margin-bottom: 15px;  
+            }  
+    
+            .input:focus { border-color: #ff7ac4; }  
+    
+            .btn {  
+                width: 100%;  
+                padding: 15px;  
+                margin-top: 10px;  
+                border: none;  
+                border-radius: 15px;  
+                font-size: 18px;  
+                cursor: pointer;  
+                transition: 0.15s;  
+            }  
+    
+            .btn:active { transform: scale(0.96); }  
+    
+            .speak { background: #a8c7ff; color: #fff; }  
+            .check { background: #ff7ac4; color: #fff; }  
+    
+            .info {  
+                margin-top: 20px;  
+                font-size: 16px;  
+                display: flex;  
+                justify-content: space-between;  
+                color: #555;  
+            }  
+    
+            .badge {  
+                background: #ffe6f4;  
+                padding: 5px 10px;  
+                border-radius: 999px;  
+            }  
+    
+            @media (max-width: 480px) {  
+                .fa-word { font-size: 26px; }  
+                .input { font-size: 18px; padding: 12px; }  
+                .btn { font-size: 16px; padding: 12px; }  
+            }  
+        </style>  
+    </head>  
+    <body>  
+    
+    <div class="container">  
+        <div class="title">بخش املا - پوچی پوچی</div>  
+    
+        <div id="faWord" class="fa-word"></div>  
+    
+        <input id="answer" class="input" placeholder="املا را به انگلیسی تایپ کن...">  
+    
+        <button class="btn speak" id="speakBtn">🔊 گفتن کلمه</button>  
+        <button class="btn check" onclick="checkAnswer()">چک کردن</button>  
+    
+        <div class="info">  
+            <span id="tries" class="badge">تلاش‌ها: 0</span>  
+            <span id="pooch" class="badge">پوچ: 0</span>  
+        </div>  
+    </div>  
+    
+    <script>  
+        const words = [  
+            { fa: "سیب", en: "apple" },  
+            { fa: "کتاب", en: "book" },  
+            { fa: "خانه", en: "house" },  
+            { fa: "سگ", en: "dog" },  
+            { fa: "گربه", en: "cat" }  
+        ];  
+    
+        let pooch = Number(localStorage.getItem("pooch")) || 0;  
+        let tries = 0;  
+        let currentIndex = 0;  
+        let currentWord = words[currentIndex];  
+    
+        const faWordEl = document.getElementById("faWord");  
+        const answerEl = document.getElementById("answer");  
+        const triesEl = document.getElementById("tries");  
+        const poochEl = document.getElementById("pooch");  
+        const speakBtn = document.getElementById("speakBtn");  
+    
+        function loadWord() {  
+            currentWord = words[currentIndex];  
+            faWordEl.innerText = currentWord.fa;  
+            answerEl.value = "";  
+            tries = 0;  
+            triesEl.innerText = "تلاش‌ها: 0";  
+            poochEl.innerText = "پوچ: " + pooch;  
+            speakBtn.onclick = () => speak(currentWord.en);  
+        }  
+    
+        function speak(text) {  
+            const msg = new SpeechSynthesisUtterance(text);  
+            msg.lang = "en-US";  
+            msg.rate = 1;  
+            msg.pitch = 1;  
+            speechSynthesis.speak(msg);  
+        }  
+    
+        function checkAnswer() {  
+            const user = answerEl.value.trim().toLowerCase();  
+            const correct = currentWord.en.toLowerCase();  
+    
+            if (!user) return;  
+    
+            tries++;  
+            triesEl.innerText = "تلاش‌ها: " + tries;  
+    
+            if (user === correct) {  
+                let reward = 1;  
+                if (tries === 1) reward = 3;  
+                else if (tries === 2) reward = 2;  
+    
+                pooch += reward;  
+                localStorage.setItem("pooch", pooch);  
+                poochEl.innerText = "پوچ: " + pooch;  
+    
+                alert("آفرین! +" + reward + " پوچ");  
+    
+                currentIndex++;  
+                if (currentIndex >= words.length) currentIndex = 0;  
+    
+                loadWord();  
+            }  
+        }  
+    
+        answerEl.addEventListener("keydown", e => {  
+            if (e.key === "Enter") checkAnswer();  
+        });  
+    
+        loadWord();  
+    </script>  
+    
+    </body>  
+    </html>  
+    <!DOCTYPE html>  
+    <html lang="fa">  
+    <head>  
+        <meta charset="UTF-8">  
+        <title>پوچی پوچی - املا</title>  
+        <meta name="viewport" content="width=device-width, initial-scale=1">  
+    
+        <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;700&display=swap" rel="stylesheet">  
+    
+        <style>  
+            * { box-sizing: border-box; }  
+    
+            body {  
+                background: linear-gradient(135deg, #ffd6e8, #d6e8ff);  
+                font-family: 'Vazirmatn', sans-serif;  
+                display: flex;  
+                justify-content: center;  
+                align-items: center;  
+                min-height: 100vh;  
+                margin: 0;  
+                direction: rtl;  
+            }  
+    
+            .container {  
+                width: 90%;  
+                max-width: 420px;  
+                background: #ffffff;  
+                padding: 25px;  
+                border-radius: 25px;  
+                box-shadow: 0 10px 25px rgba(0,0,0,0.1);  
+                text-align: center;  
+            }  
+    
+            .title {  
+                font-size: 22px;  
+                font-weight: 700;  
+                margin-bottom: 10px;  
+                color: #555;  
+            }  
+    
+            .fa-word {  
+                font-size: 32px;  
+                font-weight: bold;  
+                margin: 20px 0;  
+                color: #444;  
+            }  
+    
+            .input {  
+                width: 100%;  
+                padding: 15px;  
+                font-size: 20px;  
+                border-radius: 15px;  
+                border: 2px solid #ccc;  
+                outline: none;  
+                text-align: center;  
+                margin-bottom: 15px;  
+            }  
+    
+            .input:focus { border-color: #ff7ac4; }  
+    
+            .btn {  
+                width: 100%;  
+                padding: 15px;  
+                margin-top: 10px;  
+                border: none;  
+                border-radius: 15px;  
+                font-size: 18px;  
+                cursor: pointer;  
+                transition: 0.15s;  
+            }  
+    
+            .btn:active { transform: scale(0.96); }  
+    
+            .speak { background: #a8c7ff; color: #fff; }  
+            .check { background: #ff7ac4; color: #fff; }  
+    
+            .info {  
+                margin-top: 20px;  
+                font-size: 16px;  
+                display: flex;  
+                justify-content: space-between;  
+                color: #555;  
+            }  
+    
+            .badge {  
+                background: #ffe6f4;  
+                padding: 5px 10px;  
+                border-radius: 999px;  
+            }  
+    
+            @media (max-width: 480px) {  
+                .fa-word { font-size: 26px; }  
+                .input { font-size: 18px; padding: 12px; }  
+                .btn { font-size: 16px; padding: 12px; }  
+            }  
+        </style>  
+    </head>  
+    <body>  
+    
+    <div class="container">  
+        <div class="title">بخش املا - پوچی پوچی</div>  
+    
+        <div id="faWord" class="fa-word"></div>  
+    
+        <input id="answer" class="input" placeholder="املا را به انگلیسی تایپ کن...">  
+    
+        <button class="btn speak" id="speakBtn">🔊 گفتن کلمه</button>  
+        <button class="btn check" onclick="checkAnswer()">چک کردن</button>  
+    
+        <div class="info">  
+            <span id="tries" class="badge">تلاش‌ها: 0</span>  
+            <span id="pooch" class="badge">پوچ: 0</span>  
+        </div>  
+    </div>  
+    
+    <script>  
+        const words = [  
+            { fa: "سیب", en: "apple" },  
+            { fa: "کتاب", en: "book" },  
+            { fa: "خانه", en: "house" },  
+            { fa: "سگ", en: "dog" },  
+            { fa: "گربه", en: "cat" }  
+        ];  
+    
+        let pooch = Number(localStorage.getItem("pooch")) || 0;  
+        let tries = 0;  
+        let currentIndex = 0;  
+        let currentWord = words[currentIndex];  
+    
+        const faWordEl = document.getElementById("faWord");  
+        const answerEl = document.getElementById("answer");  
+        const triesEl = document.getElementById("tries");  
+        const poochEl = document.getElementById("pooch");  
+        const speakBtn = document.getElementById("speakBtn");  
+    
+        function loadWord() {  
+            currentWord = words[currentIndex];  
+            faWordEl.innerText = currentWord.fa;  
+            answerEl.value = "";  
+            tries = 0;  
+            triesEl.innerText = "تلاش‌ها: 0";  
+            poochEl.innerText = "پوچ: " + pooch;  
+            speakBtn.onclick = () => speak(currentWord.en);  
+        }  
+    
+        function speak(text) {  
+            const msg = new SpeechSynthesisUtterance(text);  
+            msg.lang = "en-US";  
+            msg.rate = 1;  
+            msg.pitch = 1;  
+            speechSynthesis.speak(msg);  
+        }  
+    
+        function checkAnswer() {  
+            const user = answerEl.value.trim().toLowerCase();  
+            const correct = currentWord.en.toLowerCase();  
+    
+            if (!user) return;  
+    
+            tries++;  
+            triesEl.innerText = "تلاش‌ها: " + tries;  
+    
+            if (user === correct) {  
+                let reward = 1;  
+                if (tries === 1) reward = 3;  
+                else if (tries === 2) reward = 2;  
+    
+                pooch += reward;  
+                localStorage.setItem("pooch", pooch);  
+                poochEl.innerText = "پوچ: " + pooch;  
+    
+                alert("آفرین! +" + reward + " پوچ");  
+    
+                currentIndex++;  
+                if (currentIndex >= words.length) currentIndex = 0;  
+    
+                loadWord();  
+            }  
+        }  
+    
+        answerEl.addEventListener("keydown", e => {  
+            if (e.key === "Enter") checkAnswer();  
+        });  
+    
+        loadWord();  
+    </script>  
+    
+    </body>  
+    </html>  
